@@ -1,17 +1,23 @@
-﻿# ADR 002: Configuração de Segredos e Variáveis de Ambiente
+# ADR 002: Secrets and Environment Configuration
 
-## Contexto
-As credenciais do MinIO/S3 e endpoints não devem ficar hardcoded no repositório. O projeto precisa manter a configuração local simples e, ao mesmo tempo, permitir integração segura em CI/CD.
+## Context
 
-## Decisão
-Utilizar variáveis de ambiente via `.env` (com `.env.example`) e `env_var` no dbt. No CI, os valores são passados por secrets do provedor (ex.: GitHub Secrets).
+MinIO credentials and service endpoints should not be hard-coded in application code. Local setup should remain straightforward while allowing CI to receive configuration through the CI provider.
 
-## Consequências
-Positivas:
-- Redução do risco de vazamento de credenciais
-- Rotação de segredos facilitada
-- Portabilidade entre ambientes local e CI/CD
+## Decision
 
-Negativas:
-- Exige configuração prévia do ambiente
-- Falhas de execução quando variáveis não estão definidas
+Read runtime configuration from environment variables. Use .env.example as the template for local .env files, and use dbt env_var expressions for dbt profile settings. Keep .env out of version control. Configure CI credentials as repository secrets when a workflow requires them.
+
+## Consequences
+
+### Benefits
+
+- Credentials are separated from application code.
+- Local configuration can be adjusted without editing source files.
+- The same environment variable interface can be used locally and in CI.
+
+### Trade-offs
+
+- Each environment must be configured before execution.
+- Missing or inconsistent variables can cause startup or pipeline failures.
+- CI fallback credentials are for ephemeral demonstration services only and must not be reused outside CI.
