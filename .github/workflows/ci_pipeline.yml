@@ -38,7 +38,7 @@ jobs:
           -p 9000:9000 -p 9001:9001 \
           -e MINIO_ROOT_USER=${MINIO_ROOT_USER} \
           -e MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD} \
-          minio/minio server /data --console-address ":9001"
+          docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z server /data --console-address ":9001"
         sleep 5
 
     - name: Seed Data (Generators)
