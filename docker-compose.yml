@@ -3,7 +3,7 @@
 services:
   # Nosso S3 Local (Data Lake)
   minio:
-    image: minio/minio
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     container_name: luisbank-datalake
     ports:
       - "9000:9000" # API S3
@@ -21,20 +21,20 @@ services:
 
   # Cliente para criar o bucket automaticamente (Opcional, mas util)
   mc:
-    image: minio/mc
+    image: docker.io/pgsty/mc:RELEASE.2026-11-12T00-00-00Z
     depends_on:
       - minio
     env_file:
       - .env
-    entrypoint: >
-      /bin/sh -c "
-      /usr/bin/mc config host add myminio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
-      /usr/bin/mc mb myminio/landing-zone;
-      /usr/bin/mc mb myminio/bronze;
-      /usr/bin/mc mb myminio/silver;
-      /usr/bin/mc mb myminio/gold;
-      exit 0;
-      "
+    environment:
+      MC_HOST_myminio: "http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000"
+    command:
+      - mb
+      - --ignore-existing
+      - myminio/landing-zone
+      - myminio/bronze
+      - myminio/silver
+      - myminio/gold
     networks:
       - luisbank-net
 
